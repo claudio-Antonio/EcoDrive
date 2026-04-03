@@ -1,0 +1,78 @@
+EcoDrive: Monitoramento de Telemetria em Tempo Real
+O EcoDrive é uma plataforma de monitoramento de frotas baseada em uma arquitetura de microsserviços distribuídos. O sistema foca no processamento de eventos de telemetria (velocidade, combustível e geolocalização) utilizando mensageria de alta performance para garantir a segurança e o controle operacional de veículos.
+
+📋 Proposta do Projeto
+O sistema resolve o desafio de processar grandes volumes de dados provenientes de sensores veiculares. Ele classifica o estado de cada veículo em tempo real e isola a responsabilidade de recebimento de dados (Ingestion) da lógica de análise e persistência (Analytics), permitindo escalabilidade independente.
+
+🛠️ Tecnologias e Ferramentas
+Backend (Java Ecosystem)
+Java 17 & Spring Boot 3: Framework principal para os microsserviços.
+
+Spring Kafka: Abstração para produção e consumo de mensagens no Apache Kafka.
+
+Spring Data JPA & Hibernate: Persistência de dados e mapeamento objeto-relacional.
+
+Maven: Gerenciador de dependências e automação de builds.
+
+Infraestrutura e Mensageria
+Apache Kafka: Engine de mensageria para comunicação assíncrona entre serviços.
+
+Nginx: Atuando como Proxy Reverso e Gateway único de entrada para as APIs.
+
+PostgreSQL: Banco de dados relacional para armazenamento de históricos e alertas.
+
+Docker & Docker Compose: Conteinerização e orquestração de todo o ecossistema.
+
+Kafka-UI: Interface visual para monitoramento de tópicos e partições.
+
+🏗️ Arquitetura do Sistema
+A solução utiliza o padrão de Event-Driven Architecture (EDA):
+
+Ingestion-Service: Recebe telemetrias via REST e publica no tópico ingestion-topic.
+
+Apache Kafka: Atua como o barramento de dados persistente.
+
+Analytics-Service: Escuta o tópico, processa regras de negócio e salva os resultados no PostgreSQL.
+
+Nginx: Centraliza as chamadas externas na porta 80 e as distribui internamente.
+
+📂 Estrutura do Repositório
+Plaintext
+EcoDrive/
+├── Ingestion-Service/    # Produtor de mensagens (API de entrada)
+├── Analytics-Service/    # Consumidor de mensagens (Processamento e DB)
+├── nginx/                # Configurações do Proxy Reverso (default.conf)
+└── docker-compose.yaml   # Orquestração de containers, redes e volumes
+⚙️ Regras de Negócio Implementadas
+O sistema categoriza automaticamente as atividades processadas:
+
+OVERSPEEDING: Ativado quando a velocidade do veículo excede 100 km/h. Gera um alerta de severidade CRITICAL.
+
+LOW_FUEL: Ativado quando o nível de combustível está abaixo de 15%.
+
+NORMAL: Estado padrão para operação dentro dos parâmetros de segurança.
+
+🚀 Como Executar
+Pré-requisitos
+Docker e Docker Compose instalados.
+
+Maven instalado (para build local).
+
+Passo a passo
+Gere o pacote .jar de cada serviço:
+
+Bash
+# No diretório de cada serviço
+mvn clean package -DskipTests
+Inicie todo o ecossistema na raiz do projeto:
+
+Bash
+docker-compose up --build
+🔗 Endpoints de Acesso (Porta 80)
+Enviar Telemetria: POST http://localhost/api/ingestion/telemetry
+
+Listar Atividades: GET http://localhost/api/analytics/vehicles
+
+Listar Alertas: GET http://localhost/api/analytics/alerts
+
+Painel Kafka (Interface): http://localhost:8090
