@@ -1,0 +1,16 @@
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+}
+.stat-icon { font-size: 2rem; }
+.stat-info { display: flex; flex-direction: column; gap: 4px; }
+.stat-value { font-size: 2rem; font-weight: 700; }
+.stat-label { font-size: 0.8rem; color: var(--text-muted); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  h2 { font-size: 1rem; font-weight: 600; } }
+.muted { color: var(--text-muted); }

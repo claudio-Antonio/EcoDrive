@@ -1,0 +1,44 @@
+<div class="page-wrapper">
+  <h1 class="page-title">Alertas de Incidentes</h1>
+  <p class="page-subtitle">Histórico de eventos críticos e avisos da frota</p>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="count" *ngIf="!loading">{{ alerts.length }} alerta(s) encontrado(s)</span>
+      <button class="btn btn-ghost" (click)="load()">🔄 Atualizar</button>
+    </div>
+
+    <div *ngIf="loading" class="spinner"></div>
+
+    <div *ngIf="!loading && alerts.length === 0" class="empty-state">
+      <div class="icon">✅</div>
+      <p>Nenhum alerta registrado</p>
+    </div>
+
+    <table *ngIf="!loading && alerts.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Veículo</th><th>Descrição</th><th>Severidade</th><th>Data</th><th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let alert of alerts">
+          <td class="muted">#{{ alert.id }}</td>
+          <td><strong>{{ alert.vehicleId }}</strong></td>
+          <td>{{ alert.description }}</td>
+          <td>
+            <span class="badge" [class]="'badge-' + alert.severity.toLowerCase()">
+              {{ alert.severity }}
+            </span>
+          </td>
+          <td class="muted">{{ alert.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" (click)="delete(alert.id)">Remover</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div *ngIf="toast" class="alert-toast" [class]="toast.type">{{ toast.message }}</div>

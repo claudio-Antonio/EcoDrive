@@ -1,0 +1,7 @@
+.form-card { max-width: 700px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.form-group .error { font-size: 0.75rem; color: var(--critical); margin-top: 4px; }
+.hints { background: var(--surface2); border-radius: 8px; padding: 16px; margin-bottom: 24px;
+  p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; &:last-child { margin-bottom: 0; }
+      strong { color: var(--text); } } }
+.form-actions { display: flex; gap: 12px; }

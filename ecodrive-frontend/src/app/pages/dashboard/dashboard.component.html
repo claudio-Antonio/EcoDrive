@@ -1,0 +1,65 @@
+<div class="page-wrapper">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">Visão geral do monitoramento de frota</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon critical">⚠️</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ criticalCount }}</span>
+        <span class="stat-label">Alertas Críticos</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon warning">🔶</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ warningCount }}</span>
+        <span class="stat-label">Avisos</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon total">📊</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalCount }}</span>
+        <span class="stat-label">Total de Alertas</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Alertas Recentes</h2>
+      <a routerLink="/alerts" class="btn btn-ghost">Ver todos</a>
+    </div>
+
+    <div *ngIf="loading" class="spinner"></div>
+
+    <div *ngIf="!loading && recentAlerts.length === 0" class="empty-state">
+      <div class="icon">✅</div>
+      <p>Nenhum alerta registrado</p>
+    </div>
+
+    <table *ngIf="!loading && recentAlerts.length > 0">
+      <thead>
+        <tr>
+          <th>Veículo</th>
+          <th>Descrição</th>
+          <th>Severidade</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let alert of recentAlerts">
+          <td><strong>{{ alert.vehicleId }}</strong></td>
+          <td>{{ alert.description }}</td>
+          <td>
+            <span class="badge" [class]="'badge-' + alert.severity.toLowerCase()">
+              {{ alert.severity }}
+            </span>
+          </td>
+          <td class="muted">{{ alert.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

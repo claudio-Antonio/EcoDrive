@@ -1,0 +1,54 @@
+<div class="page-wrapper">
+  <h1 class="page-title">Enviar Telemetria</h1>
+  <p class="page-subtitle">Simule o envio de dados de um veículo para o Ingestion Service</p>
+
+  <div class="card form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ID do Veículo *</label>
+          <input formControlName="vehicleId" placeholder="Ex: VH-001" [class.ng-invalid]="isInvalid('vehicleId')" [class.ng-touched]="form.get('vehicleId')?.touched" />
+          <span class="error" *ngIf="isInvalid('vehicleId')">Campo obrigatório</span>
+        </div>
+
+        <div class="form-group">
+          <label>Velocidade (km/h) *</label>
+          <input type="number" formControlName="speed" placeholder="Ex: 80" [class.ng-invalid]="isInvalid('speed')" [class.ng-touched]="form.get('speed')?.touched" />
+          <span class="error" *ngIf="isInvalid('speed')">Velocidade inválida (mín. 0)</span>
+        </div>
+
+        <div class="form-group">
+          <label>Nível de Combustível (%) *</label>
+          <input type="number" formControlName="fuelLevel" placeholder="Ex: 75" [class.ng-invalid]="isInvalid('fuelLevel')" [class.ng-touched]="form.get('fuelLevel')?.touched" />
+          <span class="error" *ngIf="isInvalid('fuelLevel')">Valor entre 0 e 100</span>
+        </div>
+
+        <div class="form-group">
+          <label>Latitude *</label>
+          <input type="number" step="any" formControlName="latitude" placeholder="Ex: -23.5505" [class.ng-invalid]="isInvalid('latitude')" [class.ng-touched]="form.get('latitude')?.touched" />
+          <span class="error" *ngIf="isInvalid('latitude')">Latitude entre -90 e 90</span>
+        </div>
+
+        <div class="form-group">
+          <label>Longitude *</label>
+          <input type="number" step="any" formControlName="longitude" placeholder="Ex: -46.6333" [class.ng-invalid]="isInvalid('longitude')" [class.ng-touched]="form.get('longitude')?.touched" />
+          <span class="error" *ngIf="isInvalid('longitude')">Longitude entre -180 e 180</span>
+        </div>
+      </div>
+
+      <div class="hints">
+        <p>💡 <strong>Dica:</strong> Velocidade &gt; 100 km/h gera alerta <span class="badge badge-critical">CRITICAL</span></p>
+        <p>💡 Combustível &lt; 15% gera alerta <span class="badge badge-warning">WARNING</span></p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          {{ loading ? '⏳ Enviando...' : '📡 Enviar Telemetria' }}
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="form.reset()">Limpar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div *ngIf="toast" class="alert-toast" [class]="toast.type">{{ toast.message }}</div>

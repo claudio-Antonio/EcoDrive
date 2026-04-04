@@ -1,0 +1,49 @@
+<div class="page-wrapper">
+  <h1 class="page-title">Histórico de Veículos</h1>
+  <p class="page-subtitle">Consulte o histórico de telemetria por veículo</p>
+
+  <div class="card search-card">
+    <div class="search-row">
+      <div class="form-group" style="flex:1">
+        <label>ID do Veículo</label>
+        <input [(ngModel)]="vehicleId" placeholder="Ex: VH-001" (keyup.enter)="search()" />
+      </div>
+      <button class="btn btn-primary" (click)="search()" [disabled]="!vehicleId.trim() || loading">
+        🔍 Buscar
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="spinner"></div>
+
+  <div class="card" *ngIf="!loading && searched">
+    <div *ngIf="activities.length === 0" class="empty-state">
+      <div class="icon">🚗</div>
+      <p>Nenhum registro encontrado para <strong>{{ vehicleId }}</strong></p>
+    </div>
+
+    <table *ngIf="activities.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Velocidade</th><th>Combustível</th>
+          <th>Latitude</th><th>Longitude</th><th>Status</th><th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let a of activities">
+          <td class="muted">#{{ a.id }}</td>
+          <td>{{ a.speed }} km/h</td>
+          <td>{{ a.fuelLevel }}%</td>
+          <td class="muted">{{ a.latitude | number:'1.4-4' }}</td>
+          <td class="muted">{{ a.longitude | number:'1.4-4' }}</td>
+          <td>
+            <span class="badge" [class]="getStatusClass(a.speed, a.fuelLevel)">
+              {{ getStatusLabel(a.speed, a.fuelLevel) }}
+            </span>
+          </td>
+          <td class="muted">{{ a.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

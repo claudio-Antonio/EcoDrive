@@ -1,78 +1,233 @@
-EcoDrive: Monitoramento de Telemetria em Tempo Real
-O EcoDrive é uma plataforma de monitoramento de frotas baseada em uma arquitetura de microsserviços distribuídos. O sistema foca no processamento de eventos de telemetria (velocidade, combustível e geolocalização) utilizando mensageria de alta performance para garantir a segurança e o controle operacional de veículos.
+# 🚗 EcoDrive — Monitoramento de Telemetria em Tempo Real
 
-📋 Proposta do Projeto
-O sistema resolve o desafio de processar grandes volumes de dados provenientes de sensores veiculares. Ele classifica o estado de cada veículo em tempo real e isola a responsabilidade de recebimento de dados (Ingestion) da lógica de análise e persistência (Analytics), permitindo escalabilidade independente.
+O **EcoDrive** é uma plataforma completa de monitoramento de frotas baseada em uma arquitetura de microsserviços distribuídos. O sistema processa eventos de telemetria veicular — velocidade, combustível e geolocalização — em tempo real, e os exibe em uma interface web moderna, utilizando mensageria de alta performance para garantir segurança e controle operacional.
 
-🛠️ Tecnologias e Ferramentas
-Backend (Java Ecosystem)
-Java 17 & Spring Boot 3: Framework principal para os microsserviços.
+---
 
-Spring Kafka: Abstração para produção e consumo de mensagens no Apache Kafka.
+## 📋 Proposta do Projeto
 
-Spring Data JPA & Hibernate: Persistência de dados e mapeamento objeto-relacional.
+O sistema resolve o desafio de processar grandes volumes de dados provenientes de sensores veiculares. Ele isola a responsabilidade de recebimento de dados (**Ingestion**) da lógica de análise e persistência (**Analytics**), expondo os resultados via uma interface Angular que consome as APIs diretamente pelo Nginx. Cada camada pode ser escalada de forma independente.
 
-Maven: Gerenciador de dependências e automação de builds.
+---
 
-Infraestrutura e Mensageria
-Apache Kafka: Engine de mensageria para comunicação assíncrona entre serviços.
+## 🛠️ Tecnologias e Ferramentas
 
-Nginx: Atuando como Proxy Reverso e Gateway único de entrada para as APIs.
+### Frontend
+| Tecnologia | Uso |
+|---|---|
+| Angular 17 | Framework SPA com componentes standalone |
+| TypeScript | Tipagem estática e modelos baseados nos DTOs do backend |
+| Angular Router | Navegação entre páginas sem recarregamento |
+| Reactive Forms | Formulário de envio de telemetria com validação |
+| HttpClient | Comunicação com os microsserviços via Nginx |
+| SCSS | Estilização com variáveis CSS e tema escuro |
 
-PostgreSQL: Banco de dados relacional para armazenamento de históricos e alertas.
+### Backend (Java Ecosystem)
+| Tecnologia | Uso |
+|---|---|
+| Java 17 + Spring Boot 3 | Framework principal dos microsserviços |
+| Spring Kafka | Produção e consumo de mensagens no Kafka |
+| Spring Data JPA + Hibernate | Persistência e mapeamento objeto-relacional |
+| Maven | Gerenciamento de dependências e build |
 
-Docker & Docker Compose: Conteinerização e orquestração de todo o ecossistema.
+### Infraestrutura
+| Tecnologia | Uso |
+|---|---|
+| Apache Kafka | Engine de mensageria assíncrona entre serviços |
+| PostgreSQL | Banco de dados relacional para históricos e alertas |
+| Nginx | Proxy reverso, gateway único e servidor do frontend |
+| Docker + Docker Compose | Conteinerização e orquestração do ecossistema |
+| Kafka-UI | Interface visual para monitoramento de tópicos |
 
-Kafka-UI: Interface visual para monitoramento de tópicos e partições.
+---
 
-🏗️ Arquitetura do Sistema
-A solução utiliza o padrão de Event-Driven Architecture (EDA):
+## 🏗️ Arquitetura do Sistema
 
-Ingestion-Service: Recebe telemetrias via REST e publica no tópico ingestion-topic.
+O projeto combina **Event-Driven Architecture (EDA)** no backend com uma **SPA Angular** no frontend, tudo centralizado pelo Nginx:
 
-Apache Kafka: Atua como o barramento de dados persistente.
+```
+[Navegador]
+    ↓
+[Nginx :80]
+    ├── /                  → ecodrive-frontend (Angular SPA)
+    ├── /api/ingestion/    → ingestion-service :8081
+    └── /api/analytics/    → analytics-service :8082
+                                      ↓
+                              [Apache Kafka]
+                            (ingestion-topic)
+                                      ↓
+                           [Analytics-Service :8082]
+                                      ↓
+                               [PostgreSQL]
+```
 
-Analytics-Service: Escuta o tópico, processa regras de negócio e salva os resultados no PostgreSQL.
+- **ecodrive-frontend**: SPA Angular servida pelo Nginx, consome as APIs em tempo real.
+- **Ingestion-Service**: Recebe telemetrias via REST e publica no tópico `ingestion-topic`.
+- **Apache Kafka**: Barramento de dados persistente e tolerante a falhas.
+- **Analytics-Service**: Consome o tópico, aplica regras de negócio e persiste os resultados.
+- **Nginx**: Gateway único — serve o frontend e faz proxy reverso para os dois microsserviços.
 
-Nginx: Centraliza as chamadas externas na porta 80 e as distribui internamente.
+---
 
-📂 Estrutura do Repositório
-Plaintext
+## 🖥️ Interface Web (Frontend)
+
+A interface é um **Single Page Application** com tema escuro, acessível em `http://localhost` após subir o Docker Compose.
+
+### Páginas disponíveis
+
+| Página | Rota | Descrição |
+|---|---|---|
+| Dashboard | `/dashboard` | Resumo de alertas críticos, avisos e total, com listagem dos 5 mais recentes |
+| Alertas | `/alerts` | Tabela completa de alertas com severidade e opção de exclusão |
+| Histórico de Veículos | `/vehicles` | Busca por ID do veículo com histórico de telemetrias e status classificado |
+| Enviar Telemetria | `/send` | Formulário validado para simular envio de dados de um veículo |
+
+### Estrutura do frontend
+
+```
+ecodrive-frontend/
+├── src/
+│   ├── app/
+│   │   ├── components/
+│   │   │   └── navbar/               # Barra de navegação global
+│   │   ├── models/
+│   │   │   └── models.ts             # Interfaces TypeScript (espelham os DTOs Java)
+│   │   ├── pages/
+│   │   │   ├── dashboard/            # Página de resumo
+│   │   │   ├── alerts/               # Listagem e exclusão de alertas
+│   │   │   ├── vehicle-history/      # Histórico por veículo
+│   │   │   └── send-telemetry/       # Formulário de envio
+│   │   ├── services/
+│   │   │   ├── alert.service.ts      # GET /api/analytics/alerts
+│   │   │   ├── vehicle-activity.service.ts  # GET /api/analytics/vehicles/{id}
+│   │   │   └── telemetry.service.ts  # POST /api/ingestion/telemetry
+│   │   ├── app.routes.ts             # Definição das rotas
+│   │   └── app.config.ts             # Providers (Router, HttpClient)
+│   ├── styles.scss                   # Tema global (dark mode, variáveis CSS)
+│   └── index.html
+├── Dockerfile                        # Build multi-stage: Node → Nginx
+└── nginx.conf                        # Suporte ao Angular Router (SPA fallback)
+```
+
+---
+
+## ⚙️ Regras de Negócio
+
+O sistema classifica automaticamente cada telemetria recebida:
+
+| Status | Condição | Severidade do Alerta |
+|---|---|---|
+| `OVERSPEEDING` | Velocidade > 100 km/h | `CRITICAL` |
+| `LOW_FUEL` | Combustível < 15% | `WARNING` |
+| `NORMAL` | Dentro dos parâmetros normais | — |
+
+> **Prioridade**: `OVERSPEEDING` tem precedência sobre `LOW_FUEL` quando ambas as condições ocorrem simultaneamente.
+
+---
+
+## 📂 Estrutura do Repositório
+
+```
 EcoDrive/
-├── Ingestion-Service/    # Produtor de mensagens (API de entrada)
-├── Analytics-Service/    # Consumidor de mensagens (Processamento e DB)
-├── nginx/                # Configurações do Proxy Reverso (default.conf)
-└── docker-compose.yaml   # Orquestração de containers, redes e volumes
-⚙️ Regras de Negócio Implementadas
-O sistema categoriza automaticamente as atividades processadas:
+├── ecodrive-frontend/          # SPA Angular (interface web)
+│
+├── Ingestion-Service/          # Produtor de mensagens (API de entrada)
+│   └── src/
+│       ├── config/             # KafkaProducerConfig
+│       ├── controller/         # TelemetryController
+│       ├── dto/                # TelemetryDTO
+│       └── services/           # TelemetryProducerService
+│
+├── Analytics-Service/          # Consumidor de mensagens (Processamento e DB)
+│   └── src/
+│       ├── controllers/        # IncidentAlertController, VehicleActivityController
+│       ├── domain/             # Entidades JPA (IncidentAlert, VehicleActivity)
+│       ├── dtos/               # DTOs de resposta
+│       ├── enums/              # Severity, Status
+│       ├── infra/
+│       │   ├── config/         # KafkaConsumerConfig
+│       │   └── listeners/      # TelemetryListener
+│       ├── repositories/       # Repositórios JPA
+│       └── services/           # TelemetryProcessorService, IncidentAlertService, VehicleActivityService
+│
+├── nginx/
+│   └── default.conf            # Proxy reverso + rota para o frontend
+│
+└── docker-compose.yaml         # Orquestração de todos os containers
+```
 
-OVERSPEEDING: Ativado quando a velocidade do veículo excede 100 km/h. Gera um alerta de severidade CRITICAL.
+---
 
-LOW_FUEL: Ativado quando o nível de combustível está abaixo de 15%.
+## 🚀 Como Executar
 
-NORMAL: Estado padrão para operação dentro dos parâmetros de segurança.
+### Pré-requisitos
+- Docker e Docker Compose instalados
+- Maven instalado (para build dos serviços Java)
 
-🚀 Como Executar
-Pré-requisitos
-Docker e Docker Compose instalados.
+### Passo a passo
 
-Maven instalado (para build local).
+**1. Gere o `.jar` de cada serviço Java:**
 
-Passo a passo
-Gere o pacote .jar de cada serviço:
+```bash
+cd Ingestion-Service && mvn clean package -DskipTests
+cd ../Analytics-Service && mvn clean package -DskipTests
+```
 
-Bash
-# No diretório de cada serviço
-mvn clean package -DskipTests
-Inicie todo o ecossistema na raiz do projeto:
+**2. Suba todo o ecossistema a partir da raiz:**
 
-Bash
+```bash
 docker-compose up --build
-🔗 Endpoints de Acesso (Porta 80)
-Enviar Telemetria: POST http://localhost/api/ingestion/telemetry
+```
 
-Listar Atividades: GET http://localhost/api/analytics/vehicles
+**3. Acesse:**
 
-Listar Alertas: GET http://localhost/api/analytics/alerts
+| Serviço | URL |
+|---|---|
+| Interface Web (Angular) | http://localhost |
+| Painel Kafka-UI | http://localhost:8090 |
 
-Painel Kafka (Interface): http://localhost:8090
+> O build do frontend é feito automaticamente pelo Docker em um estágio multi-stage (Node → Nginx), sem necessidade de instalar Angular localmente.
+
+---
+
+## 🔗 Endpoints da API
+
+Todos os endpoints são acessados pela porta `80` via Nginx.
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `http://localhost/api/ingestion/telemetry` | Enviar dados de telemetria |
+| `GET` | `http://localhost/api/analytics/vehicles/{vehicleId}` | Histórico de atividades de um veículo |
+| `GET` | `http://localhost/api/analytics/alerts` | Listar todos os alertas |
+| `GET` | `http://localhost/api/analytics/alerts/{id}` | Buscar alerta por ID |
+| `DELETE` | `http://localhost/api/analytics/alerts/{id}` | Deletar alerta por ID |
+
+### Exemplo de payload — POST `/api/ingestion/telemetry`
+
+```json
+{
+  "vehicleId": "VH-001",
+  "speed": 120.5,
+  "fuelLevel": 45.0,
+  "latitude": -23.5505,
+  "longitude": -46.6333,
+  "timestamp": "2026-04-03T13:00:00Z"
+}
+```
+
+---
+
+## 🧪 Testes
+
+O projeto conta com testes unitários para as camadas de serviço e listener:
+
+```bash
+# Rodar todos os testes (em cada serviço)
+mvn test
+```
+
+| Classe testada | Tipo | Cobertura |
+|---|---|---|
+| `TelemetryProducerService` | Unitário | Envio ao tópico, bloqueio por velocidade negativa |
+| `TelemetryProcessorService` | Unitário | Classificação de status, geração de alertas, casos de fronteira |
+| `TelemetryListener` | Unitário | Delegação ao serviço de processamento |

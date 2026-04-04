@@ -65,6 +65,13 @@ services:
       - kafka
       - postgres_db
 
+  ecodrive-frontend:
+    build: ./ecodrive-frontend
+    container_name: ecodrive-frontend
+    depends_on:
+      - ingestion-service
+      - analytics-service
+ 
   nginx:
     image: nginx:alpine
     container_name: nginx-proxy
@@ -73,5 +80,6 @@ services:
     ports:
       - "80:80"
     depends_on:
+      - ecodrive-frontend
       - ingestion-service
       - analytics-service
